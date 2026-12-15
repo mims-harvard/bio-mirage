@@ -106,7 +106,10 @@ def load_dna(path, conds):
     for r in read_jsonl(path):
         golds.add((r.get("ground_truth") or {}).get("answer", ""))
         if r["condition"] in conds:
-            by[r["condition"]][r["example_id"]] = r
+            condition, eid = r["condition"], r["example_id"]
+            if eid in by[condition]:
+                raise ValueError(f"{path}: duplicate record for condition={condition!r}, example_id={eid!r}")
+            by[condition][eid] = r
     labels = sorted(golds - {""})
     out = defaultdict(dict)
     for cond, d in by.items():
